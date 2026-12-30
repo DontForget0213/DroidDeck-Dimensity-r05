@@ -5,25 +5,25 @@ DroidDeck 天玑深度优化版（0.5.10-r07，versionCode 42）
 重要提示：本包为联发科天玑（Dimensity / Mali / Immortalis）专用离线版，包名 com.droiddeck.launcher.dimensity，不适用于骁龙（Snapdragon）机型。
 
 
-一、累计优化内容
+一、核心优化内容
 
-1. 早期持续优化（图形、兼容与稳定性）
-长期围绕天玑闭源 Mali / Immortalis Vulkan 驱动进行兼容性调试、DXVK 与纹理内存分配优化以及稳定性打磨，覆盖 Godot、Unity、Unreal 与 RE Engine 等常见引擎的加载和运行期排查，持续修复崩溃、黑屏和异常渲染问题。
+1. 图形兼容与稳定性打磨
+长期围绕天玑闭源 Mali / Immortalis Vulkan 驱动进行兼容性调试、DXVK 与纹理内存分配优化以及稳定性打磨，覆盖 Godot、Unity、Unreal 与 RE Engine 等常见引擎的加载和运行期排查，修复多类崩溃、黑屏和异常渲染问题。
 
 2. 系统体验、加载速度与桌面修复
 （1）全局多线程加载优化：默认启用全核多线程加载与调度优化，明显缩短 Godot、Unity 等游戏的启动等待时间。
 （2）Linux 桌面鼠标可见修复：解决天玑机型进入 Linux 桌面模式后鼠标指针不可见的问题。
 （3）Steam 游戏列表显示修复：修复 DroidDeck 主界面未能正确识别并显示 Steam 已安装游戏的问题。
-（4）可见目录优化：将手机存储中直接可见的 SharedGames 目录平滑迁移并重命名为更直观的 VisibleGames，原有配置与存档保持兼容。
+（4）可见目录优化：将手机存储中直接可见的共享游戏目录统一命名为更直观的 VisibleGames，原有配置与存档保持兼容。
 
-3. 专项游戏兼容修复
+3. 常见游戏兼容优化
 （1）《链在一起（Chained Together）》：修复运行闪退与 DX11 路径兼容性问题。
 （2）《人类一败涂地（Human: Fall Flat）》：修复天空盒变黑问题，并改进手柄右摇杆视角控制体验。
 （3）《围攻（Besiege）》：优化运行兼容性，并配合下方串流补丁修复 3D 视角右键拖动旋转。
 
-4. 0.5.10-r07（v42）原生 Steam 远程畅玩全链路优化（零第三方电脑软件）
+4. 原生 Steam 远程畅玩全链路优化（零第三方电脑软件）
 （1）gamescope 三处底层补丁：修正内存映射标志（HOST_VISIBLE 与 HOST_COHERENT），解决 Mali 驱动采集崩溃；在 dequeue_pipewire_buffer 加入原子重入保护，消除约 47 秒的 PipeWire 缓冲泄漏；在 libei 绝对鼠标事件路径补发相对位移事件，修复《围攻》等依赖原始鼠标增量的 3D 游戏在串流时右键拖动旋转镜头失效的问题。
-（2）libx264 硬件指令集桥接加速：通过 libx264_dlhook.so（拦截 dlopen 与 dlmopen）和 libx264_142_neon.so 桥接层，将 Steam 内置无向量加速的旧版 libx264.so.142 桥接到容器内置启用 ARMv8 NEON、DotProd、I8MM 与 SVE2 的 libx264.so.165；在 1558x720 NV12 基准测试中编码速度提升约 2.3 倍（7.58 ms 每帧缩短到 3.29 ms 每帧），并修复了 64 位结构尾部 4 字节对齐差异，通过了 60 帧多线程回调、动态改码率与 ffmpeg 零错误解码验证。
+（2）libx264 硬件指令集桥接加速：通过 libx264_dlhook.so（拦截 dlopen 与 dlmopen）和 libx264_142_neon.so 桥接层，将 Steam 内置无向量加速的旧版 libx264.so.142 桥接到容器内置启用 ARMv8 NEON、DotProd、I8MM 与 SVE2 的 libx264.so.165；在 1558x720 NV12 基准测试中编码速度提升约 2.3 倍（7.58 ms 每帧缩短到 3.29 ms 每帧），并正确对齐 64 位参数结构尾部，通过 60 帧多线程回调、动态改码率与 ffmpeg 零错误解码验证。
 （3）配套 Windows USB 有线优先串流脚本（DroidDeck-USB-Stream-Setup-r07.zip）：不依赖任何第三方软件，基于 Windows 原生跃点数、防火墙局域网端口策略和事件触发计划任务。插上数据线并开启 USB 网络共享后，自动把 USB 网卡跃点数设为 100（电脑上网继续走家里宽带），并仅在非 USB 局域网和 Wi-Fi 网卡上屏蔽 Steam 局域网串流端口 27031 到 27037（不影响外网访问），手机只需开 Wi-Fi、关闭移动数据即可零流量走低于 1 ms 的 USB 直连串流；拔掉数据线后自动清除规则并立即恢复普通 Wi-Fi 串流。
 
 
@@ -45,7 +45,7 @@ Get-FileHash .\DroidDeck-Dimensity-Full-0.5.10-r07-offline.apk -Algorithm SHA256
 三、安装与使用说明
 
 1. 手机端安装
-与此前同签名版本（例如 0.5.9、0.5.10-r05、r06）可直接原地覆盖安装，原有登录态、设置与游戏数据会保留。使用原生 Steam 远程畅玩时，请勿同时关闭手机 Wi-Fi 和移动数据，因为 Steam 需要双方维持账号在线。
+直接安装本 APK 即可；如果手机里已有同签名的官方天玑离线版 DroidDeck，支持原地覆盖安装，原有登录态、设置与游戏数据会保留。使用原生 Steam 远程畅玩时，请勿同时关闭手机 Wi-Fi 和移动数据，因为 Steam 需要双方维持账号在线。
 
 2. 电脑端 USB 有线优先串流（可选）
 （1）解压 DroidDeck-USB-Stream-Setup-r07.zip。
